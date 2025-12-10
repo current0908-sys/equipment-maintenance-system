@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { TicketStatus, TicketPriority } from '@prisma/client'
+import { TicketStatus, TicketPriority } from '@/lib/types'
 
 export async function GET(request: NextRequest) {
   try {
@@ -10,11 +10,11 @@ export async function GET(request: NextRequest) {
 
     const where: any = {}
 
-    if (status && status !== 'ALL') {
+    if (status && status !== 'ALL' && ['PENDING', 'IN_PROGRESS', 'RESOLVED'].includes(status)) {
       where.status = status as TicketStatus
     }
 
-    if (priority && priority !== 'ALL') {
+    if (priority && priority !== 'ALL' && ['LOW', 'MEDIUM', 'HIGH'].includes(priority)) {
       where.priority = priority as TicketPriority
     }
 
@@ -60,7 +60,7 @@ export async function POST(request: NextRequest) {
         equipmentType,
         reporterName,
         description,
-        priority: priority as TicketPriority,
+        priority,
         status: 'PENDING',
         imageUrls: imageUrls.length > 0 ? imageUrls : null,
       },

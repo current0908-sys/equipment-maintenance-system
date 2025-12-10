@@ -1,6 +1,6 @@
-import { EquipmentType, TicketStatus, TicketPriority } from '@prisma/client'
+import { EquipmentType, TicketStatus, TicketPriority } from './types'
 
-export const EQUIPMENT_OPTIONS: { value: EquipmentType; label: string }[] = [
+export const EQUIPMENT_TYPE_OPTIONS: { value: EquipmentType; label: string }[] = [
   { value: 'LIGHTING', label: '各類燈具' },
   { value: 'WATER_SUPPLY_SYSTEM', label: '揚水系統' },
   { value: 'WASTE_WATER_SYSTEM', label: '污廢水系統' },
@@ -35,17 +35,15 @@ export const PRIORITY_LABELS: Record<TicketPriority, string> = {
   HIGH: '高',
 }
 
-export const STATUS_OPTIONS: { value: TicketStatus | 'ALL'; label: string }[] = [
-  { value: 'ALL', label: '全部狀態' },
-  { value: 'PENDING', label: '待處理' },
-  { value: 'IN_PROGRESS', label: '處理中' },
-  { value: 'RESOLVED', label: '已解決' },
-]
+export function getEquipmentTypeLabel(type: EquipmentType): string {
+  return EQUIPMENT_TYPE_OPTIONS.find(opt => opt.value === type)?.label || type
+}
 
-export const PRIORITY_OPTIONS: { value: TicketPriority | 'ALL'; label: string }[] = [
-  { value: 'ALL', label: '全部優先級' },
-  { value: 'LOW', label: '低' },
-  { value: 'MEDIUM', label: '中' },
-  { value: 'HIGH', label: '高' },
-]
+export function getStatusLabel(status: TicketStatus): string {
+  return STATUS_LABELS[status]
+}
+
+export function getPriorityLabel(priority: TicketPriority): string {
+  return PRIORITY_LABELS[priority]
+}
 

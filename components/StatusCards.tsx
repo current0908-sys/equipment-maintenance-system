@@ -1,7 +1,6 @@
-n'use client'
+'use client'
 
 import { Card, CardContent } from '@/components/ui/card'
-import { TicketStatus } from '@prisma/client'
 
 interface StatusCardsProps {
   summary: {
@@ -10,32 +9,16 @@ interface StatusCardsProps {
     inProgress: number
     resolved: number
   }
-  selectedStatus: TicketStatus | 'ALL'
-  onSelect: (status: TicketStatus | 'ALL') => void
+  selectedStatus: string
+  onSelect: (status: string) => void
 }
 
-export function StatusCards({
-  summary,
-  selectedStatus,
-  onSelect,
-}: StatusCardsProps) {
+export function StatusCards({ summary, selectedStatus, onSelect }: StatusCardsProps) {
   const cards = [
-    { key: 'ALL' as const, label: '總計', count: summary.total },
-    {
-      key: 'PENDING' as const,
-      label: '待處理',
-      count: summary.pending,
-    },
-    {
-      key: 'IN_PROGRESS' as const,
-      label: '處理中',
-      count: summary.inProgress,
-    },
-    {
-      key: 'RESOLVED' as const,
-      label: '已解決',
-      count: summary.resolved,
-    },
+    { key: 'ALL', label: '總計', count: summary.total },
+    { key: 'PENDING', label: '待處理', count: summary.pending },
+    { key: 'IN_PROGRESS', label: '處理中', count: summary.inProgress },
+    { key: 'RESOLVED', label: '已解決', count: summary.resolved },
   ]
 
   return (
@@ -43,16 +26,16 @@ export function StatusCards({
       {cards.map((card) => (
         <Card
           key={card.key}
-          className={`cursor-pointer transition-all ${
+          className={`cursor-pointer transition-all hover:shadow-md ${
             selectedStatus === card.key
               ? 'ring-2 ring-blue-500 bg-blue-50'
-              : 'hover:shadow-md'
+              : 'bg-white'
           }`}
           onClick={() => onSelect(card.key)}
         >
           <CardContent className="p-4">
             <div className="text-sm text-gray-600 mb-1">{card.label}</div>
-            <div className="text-3xl font-bold text-gray-900">{card.count}</div>
+            <div className="text-2xl font-bold text-gray-900">{card.count}</div>
           </CardContent>
         </Card>
       ))}

@@ -4,36 +4,30 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { EQUIPMENT_OPTIONS, PRIORITY_OPTIONS } from '@/lib/constants'
-import { EquipmentType, TicketPriority } from '@prisma/client'
+import { EQUIPMENT_TYPE_OPTIONS } from '@/lib/constants'
 
 export default function NewTicketPage() {
   const router = useRouter()
-  const [isSubmitting, setIsSubmitting] = useState(false)
   const [formData, setFormData] = useState({
     location: '',
-    equipmentType: '' as EquipmentType | '',
+    equipmentType: '',
     reporterName: '',
-    priority: 'MEDIUM' as TicketPriority,
+    priority: 'MEDIUM',
     description: '',
   })
-  const [selectedFiles, setSelectedFiles] = useState<File[]>([])
+  const [images, setImages] = useState<File[]>([])
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   const handleInputChange = (
-    e: React.ChangeEvent<
-      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) => {
     const { name, value } = e.target
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }))
+    setFormData((prev) => ({ ...prev, [name]: value }))
   }
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
-      setSelectedFiles(Array.from(e.target.files))
+      setImages(Array.from(e.target.files))
     }
   }
 
@@ -44,11 +38,11 @@ export default function NewTicketPage() {
     try {
       let imageUrls: string[] = []
 
-      // 如果有選圖片，先上傳
-      if (selectedFiles.length > 0) {
+      // 步驟 1: 如果有圖片，先上傳
+      if (images.length > 0) {
         const uploadFormData = new FormData()
-        selectedFiles.forEach((file) => {
-          uploadFormData.append('files', file)
+        images.forEach((image) => {
+          uploadFormData.append('files', image)
         })
 
         const uploadResponse = await fetch('/api/upload', {
@@ -56,16 +50,16 @@ export default function NewTicketPage() {
           body: uploadFormData,
         })
 
-        if (uploadResponse.ok) {
-          const uploadData = await uploadResponse.json()
-          imageUrls = uploadData.urls || []
-        } else {
-          throw new Error('上傳圖片失敗')
+        if (!uploadResponse.ok) {
+          throw new Error('圖片上傳失敗')
         }
+
+        const uploadData = await uploadResponse.json()
+        imageUrls = uploadData.urls || []
       }
 
-      // 再建立 ticket
-      const ticketResponse = await fetch('/api/tickets', {
+      // 步驟 2: 建立故障單
+      const response = await fetch('/api/tickets', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -76,15 +70,16 @@ export default function NewTicketPage() {
         }),
       })
 
-      if (ticketResponse.ok) {
-        router.push('/')
-      } else {
-        const error = await ticketResponse.json()
-        alert(`建立失敗: ${error.error || '未知錯誤'}`)
+      if (!response.ok) {
+        const errorData = await response.json()
+        throw new Error(errorData.error || '送出失敗，請稍後再試')
       }
-    } catch (error) {
+
+      // 成功後跳回首頁
+      router.push('/')
+    } catch (error: any) {
       console.error('Error submitting ticket:', error)
-      alert('送出失敗，請稍後再試')
+      alert(error.message || '送出失敗，請稍後再試')
     } finally {
       setIsSubmitting(false)
     }
@@ -94,15 +89,12 @@ export default function NewTicketPage() {
     <div className="max-w-2xl mx-auto">
       <Card>
         <CardHeader>
-          <CardTitle>新增故障回報</CardTitle>
+          <CardTitle>新增故障</CardTitle>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label
-                htmlFor="location"
-                className="block text-sm font-medium text-gray-700 mb-1"
-              >
+              <label htmlFor="location" className="block text-sm font-medium text-gray-700 mb-1">
                 位置 <span className="text-red-500">*</span>
               </label>
               <input
@@ -113,14 +105,12 @@ export default function NewTicketPage() {
                 value={formData.location}
                 onChange={handleInputChange}
                 className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                placeholder="例如：淡水教會B1"
               />
             </div>
 
             <div>
-              <label
-                htmlFor="equipmentType"
-                className="block text-sm font-medium text-gray-700 mb-1"
-              >
+              <label htmlFor="equipmentType" className="block text-sm font-medium text-gray-700 mb-1">
                 設備類型 <span className="text-red-500">*</span>
               </label>
               <select
@@ -132,7 +122,7 @@ export default function NewTicketPage() {
                 className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
                 <option value="">請選擇設備類型</option>
-                {EQUIPMENT_OPTIONS.map((option) => (
+                {EQUIPMENT_TYPE_OPTIONS.map((option) => (
                   <option key={option.value} value={option.value}>
                     {option.label}
                   </option>
@@ -141,10 +131,7 @@ export default function NewTicketPage() {
             </div>
 
             <div>
-              <label
-                htmlFor="reporterName"
-                className="block text-sm font-medium text-gray-700 mb-1"
-              >
+              <label htmlFor="reporterName" className="block text-sm font-medium text-gray-700 mb-1">
                 報告人 <span className="text-red-500">*</span>
               </label>
               <input
@@ -155,14 +142,12 @@ export default function NewTicketPage() {
                 value={formData.reporterName}
                 onChange={handleInputChange}
                 className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                placeholder="例如：陳錦一"
               />
             </div>
 
             <div>
-              <label
-                htmlFor="priority"
-                className="block text-sm font-medium text-gray-700 mb-1"
-              >
+              <label htmlFor="priority" className="block text-sm font-medium text-gray-700 mb-1">
                 優先級
               </label>
               <select
@@ -172,39 +157,30 @@ export default function NewTicketPage() {
                 onChange={handleInputChange}
                 className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
-                {PRIORITY_OPTIONS.filter((opt) => opt.value !== 'ALL').map(
-                  (option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  )
-                )}
+                <option value="LOW">低</option>
+                <option value="MEDIUM">中</option>
+                <option value="HIGH">高</option>
               </select>
             </div>
 
             <div>
-              <label
-                htmlFor="description"
-                className="block text-sm font-medium text-gray-700 mb-1"
-              >
+              <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-1">
                 故障說明 <span className="text-red-500">*</span>
               </label>
               <textarea
                 id="description"
                 name="description"
                 required
-                rows={5}
+                rows={4}
                 value={formData.description}
                 onChange={handleInputChange}
                 className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                placeholder="請詳細描述故障情況..."
               />
             </div>
 
             <div>
-              <label
-                htmlFor="images"
-                className="block text-sm font-medium text-gray-700 mb-1"
-              >
+              <label htmlFor="images" className="block text-sm font-medium text-gray-700 mb-1">
                 報修圖片
               </label>
               <input
@@ -213,27 +189,31 @@ export default function NewTicketPage() {
                 name="images"
                 multiple
                 accept="image/*"
-                onChange={handleFileChange}
+                onChange={handleImageChange}
                 className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
-              {selectedFiles.length > 0 && (
-                <div className="mt-2 text-sm text-gray-600">
-                  已選擇 {selectedFiles.length} 張圖片
-                </div>
+              {images.length > 0 && (
+                <p className="mt-1 text-sm text-gray-500">
+                  已選擇 {images.length} 張圖片
+                </p>
               )}
             </div>
 
-            <div className="flex gap-4 pt-4">
+            <div className="flex gap-3 pt-4">
               <Button
                 type="button"
                 variant="outline"
-                onClick={() => router.push('/')}
+                onClick={() => router.back()}
                 disabled={isSubmitting}
                 className="flex-1"
               >
                 取消
               </Button>
-              <Button type="submit" disabled={isSubmitting} className="flex-1">
+              <Button
+                type="submit"
+                disabled={isSubmitting}
+                className="flex-1"
+              >
                 {isSubmitting ? '送出中...' : '送出'}
               </Button>
             </div>

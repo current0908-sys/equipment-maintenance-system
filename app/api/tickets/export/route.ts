@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import ExcelJS from 'exceljs'
-import { TicketStatus, TicketPriority } from '@prisma/client'
-import { STATUS_LABELS, PRIORITY_LABELS } from '@/lib/constants'
-import { EQUIPMENT_OPTIONS } from '@/lib/constants'
+import { TicketStatus, TicketPriority } from '@/lib/types'
+import { getEquipmentTypeLabel, getStatusLabel, getPriorityLabel } from '@/lib/constants'
 
 export async function GET(request: NextRequest) {
   try {
@@ -13,11 +12,11 @@ export async function GET(request: NextRequest) {
 
     const where: any = {}
 
-    if (status && status !== 'ALL') {
+    if (status && status !== 'ALL' && ['PENDING', 'IN_PROGRESS', 'RESOLVED'].includes(status)) {
       where.status = status as TicketStatus
     }
 
-    if (priority && priority !== 'ALL') {
+    if (priority && priority !== 'ALL' && ['LOW', 'MEDIUM', 'HIGH'].includes(priority)) {
       where.priority = priority as TicketPriority
     }
 
@@ -29,21 +28,21 @@ export async function GET(request: NextRequest) {
     })
 
     const workbook = new ExcelJS.Workbook()
-    const worksheet = workbook.addWorksheet('故障回報清單')
+    const worksheet = workbook.addWorksheet('故障單')
 
-    // 設定欄位標題
+    // 設定欄位
     worksheet.columns = [
       { header: '編號', key: 'id', width: 10 },
       { header: '建立時間', key: 'createdAt', width: 20 },
       { header: '狀態', key: 'status', width: 12 },
       { header: '優先級', key: 'priority', width: 12 },
-      { header: '位置', key: 'location', width: 20 },
-      { header: '設備類型', key: 'equipmentType', width: 25 },
+      { header: '位置', key: 'location', width: 30 },
+      { header: '設備類型', key: 'equipmentType', width: 30 },
       { header: '報告人', key: 'reporterName', width: 15 },
       { header: '故障說明', key: 'description', width: 50 },
     ]
 
-    // 設定標題樣式
+    // 設定標題列樣式
     worksheet.getRow(1).font = { bold: true }
     worksheet.getRow(1).fill = {
       type: 'pattern',
@@ -52,11 +51,7 @@ export async function GET(request: NextRequest) {
     }
 
     // 填入資料
-    tickets.forEach((ticket) => {
-      const equipmentLabel =
-        EQUIPMENT_OPTIONS.find((opt) => opt.value === ticket.equipmentType)
-          ?.label || ticket.equipmentType
-
+    tickets.forEach((ticket: any) => {
       worksheet.addRow({
         id: ticket.id,
         createdAt: new Date(ticket.createdAt).toLocaleString('zh-TW', {
@@ -66,10 +61,10 @@ export async function GET(request: NextRequest) {
           hour: '2-digit',
           minute: '2-digit',
         }),
-        status: STATUS_LABELS[ticket.status],
-        priority: PRIORITY_LABELS[ticket.priority],
+        status: getStatusLabel(ticket.status),
+        priority: getPriorityLabel(ticket.priority),
         location: ticket.location,
-        equipmentType: equipmentLabel,
+        equipmentType: getEquipmentTypeLabel(ticket.equipmentType),
         reporterName: ticket.reporterName,
         description: ticket.description,
       })
@@ -84,9 +79,8 @@ export async function GET(request: NextRequest) {
 
     return new NextResponse(buffer, {
       headers: {
-        'Content-Type':
-          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        'Content-Disposition': `attachment; filename="${filename}"`,
+        'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'Content-Disposition': `attachment; filename="${encodeURIComponent(filename)}"`,
       },
     })
   } catch (error) {

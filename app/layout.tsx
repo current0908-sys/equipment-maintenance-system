@@ -1,5 +1,8 @@
 import type { Metadata } from "next"
+import { Inter } from "next/font/google"
 import "./globals.css"
+
+const inter = Inter({ subsets: ["latin"] })
 
 export const metadata: Metadata = {
   title: "機電消防故障回報系統",
@@ -13,13 +16,11 @@ export default function RootLayout({
 }) {
   return (
     <html lang="zh-TW">
-      <body className="font-sans antialiased">
+      <body className={inter.className}>
         <div className="min-h-screen bg-gray-50">
-          <header className="bg-white shadow-sm border-b">
+          <header className="bg-white border-b border-gray-200 shadow-sm">
             <div className="container mx-auto px-4 py-4">
-              <h1 className="text-2xl font-bold text-gray-900">
-                機電消防故障回報系統
-              </h1>
+              <h1 className="text-2xl font-bold text-gray-900">機電消防故障回報系統</h1>
             </div>
           </header>
           <main className="container mx-auto px-4 py-6">

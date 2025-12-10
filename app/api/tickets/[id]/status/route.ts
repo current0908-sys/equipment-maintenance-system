@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { TicketStatus } from '@prisma/client'
+import { TicketStatus } from '@/lib/types'
 
 export async function PATCH(
   request: NextRequest,
