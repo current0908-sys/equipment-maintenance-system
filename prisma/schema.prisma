@@ -1,3 +1,6 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
 generator client {
   provider = "prisma-client-js"
 }
@@ -8,50 +11,15 @@ datasource db {
 }
 
 model Ticket {
-  id            Int             @id @default(autoincrement())
-  createdAt     DateTime        @default(now())
-  updatedAt     DateTime        @updatedAt
+  id            Int      @id @default(autoincrement())
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
   location      String
-  equipmentType EquipmentType
-  reporterName  String
-  description   String
-  status        TicketStatus    @default(PENDING)
-  priority      TicketPriority  @default(MEDIUM)
-  imageUrls     Json?
-}
-
-enum TicketStatus {
-  PENDING
-  IN_PROGRESS
-  RESOLVED
-}
-
-enum TicketPriority {
-  LOW
-  MEDIUM
-  HIGH
-}
-
-enum EquipmentType {
-  LIGHTING
-  WATER_SUPPLY_SYSTEM
-  WASTE_WATER_SYSTEM
-  BASEMENT_VENT_SYSTEM
-  POWER_SOCKET_SYSTEM
-  GENERATOR_SYSTEM
-  FIRE_ALARM_PA_SYSTEM
-  FIRE_EMERGENCY_LIGHTING
-  FIRE_SMOKE_EXHAUST_SYSTEM
-  FIRE_WATER_SYSTEM
-  CLASSROOM_EQUIPMENT
-  BUILDING_MASONRY
-  INTERIOR_DECORATION
-  KITCHEN_EQUIPMENT
-  TOILET_EQUIPMENT
-  PARKING_MASONRY
-  GARDEN_LANDSCAPE
-  ELEVATOR_EQUIPMENT
-  WIFI_NETWORK_SYSTEM
-  OTHER
+  equipmentType String   // 設備類型，存儲為字串
+  reporterName  String   // 報告人
+  description   String   // 故障說明
+  status        String   @default("PENDING") // 狀態，存儲為字串
+  priority      String   @default("MEDIUM")  // 優先級，存儲為字串
+  imageUrls     String?  // 報修圖片 URL 陣列，以 JSON 字串存儲
 }
 
