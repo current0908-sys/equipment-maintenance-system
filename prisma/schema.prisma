@@ -1,13 +1,11 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-generator client {
-  provider = "prisma-client-js"
-}
-
+// SQLite 不支援 enum 和 Json 類型，改用 String
 datasource db {
   provider = "sqlite"
   url      = "file:./dev.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
 }
 
 model Ticket {
@@ -15,11 +13,10 @@ model Ticket {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
   location      String
-  equipmentType String   // 設備類型，存儲為字串
-  reporterName  String   // 報告人
-  description   String   // 故障說明
-  status        String   @default("PENDING") // 狀態，存儲為字串
-  priority      String   @default("MEDIUM")  // 優先級，存儲為字串
-  imageUrls     String?  // 報修圖片 URL 陣列，以 JSON 字串存儲
+  equipmentType String // EquipmentType 用 String 儲存
+  reporterName  String
+  description   String
+  status        String   @default("PENDING") // TicketStatus 用 String 儲存
+  priority      String   @default("MEDIUM") // TicketPriority 用 String 儲存
+  imageUrls     String? // JSON 字串，前端解析成 string[]
 }
-

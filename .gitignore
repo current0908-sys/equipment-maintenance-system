@@ -36,5 +36,6 @@ next-env.d.ts
 # prisma
 /prisma/dev.db
 /prisma/dev.db-journal
-/public/uploads/*
-!/public/uploads/.gitkeep
+
+# uploads (本機開發時保留，部署時需要持久化)
+# /public/uploads
